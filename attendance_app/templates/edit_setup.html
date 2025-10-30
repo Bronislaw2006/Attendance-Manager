@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Setup - Attendance Tracker{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="glass rounded-lg p-8 dark:bg-gray-800 dark:bg-opacity-50" data-aos="fade-up">
+        <h2 class="text-3xl font-bold mb-6 text-center dark:text-white">Edit Subject Setup</h2>
+
+        {% if subjects %}
+        <form method="POST" class="space-y-6">
+            <div>
+                <label for="start_date" class="block text-sm font-medium mb-2 dark:text-gray-200">Start Date</label>
+                <input type="date" id="start_date" name="start_date" value="{{ subjects[0].start_date }}" required class="w-full px-3 py-2 bg-white dark:bg-gray-700 bg-opacity-20 border border-white dark:border-gray-600 border-opacity-30 rounded-md focus:outline-none focus:ring-2 focus:ring-white dark:focus:ring-gray-500 dark:text-white">
+            </div>
+            <div>
+                <label for="end_date" class="block text-sm font-medium mb-2 dark:text-gray-200">End Date</label>
+                <input type="date" id="end_date" name="end_date" value="{{ subjects[0].end_date }}" required class="w-full px-3 py-2 bg-white dark:bg-gray-700 bg-opacity-20 border border-white dark:border-gray-600 border-opacity-30 rounded-md focus:outline-none focus:ring-2 focus:ring-white dark:focus:ring-gray-500 dark:text-white">
+            </div>
+
+            <div id="subjects-container">
+                {% for subject in subjects %}
+                <div class="subject-entry flex space-x-4 mb-4">
+                    <input type="hidden" name="subject_ids" value="{{ subject.id }}">
+                    <div class="flex-1">
+                        <label class="block text-sm font-medium mb-2 dark:text-gray-200">Subject Name</label>
+                        <input type="text" name="subject" value="{{ subject.name }}" placeholder="Enter subject name" required class="w-full px-3 py-2 bg-white dark:bg-gray-700 bg-opacity-20 border border-white dark:border-gray-600 border-opacity-30 rounded-md focus:outline-none focus:ring-2 focus:ring-white dark:focus:ring-gray-500 dark:text-white">
+                    </div>
+                    <div class="w-32">
+                        <label class="block text-sm font-medium mb-2 dark:text-gray-200">Total Lectures</label>
+                        <input type="number" name="total_lectures" value="{{ subject.total_lectures }}" placeholder="0" min="1" required class="w-full px-3 py-2 bg-white dark:bg-gray-700 bg-opacity-20 border border-white dark:border-gray-600 border-opacity-30 rounded-md focus:outline-none focus:ring-2 focus:ring-white dark:focus:ring-gray-500 dark:text-white">
+                    </div>
+                    <div class="w-32">
+                        <label class="block text-sm font-medium mb-2 dark:text-gray-200">Missed Lectures</label>
+                        <input type="number" name="missed_lectures" value="{{ subject.missed_lectures }}" placeholder="0" min="0" required class="w-full px-3 py-2 bg-white dark:bg-gray-700 bg-opacity-20 border border-white dark:border-gray-600 border-opacity-30 rounded-md focus:outline-none focus:ring-2 focus:ring-white dark:focus:ring-gray-500 dark:text-white">
+                    </div>
+                    <button type="button" class="remove-subject mt-6 bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-md transition duration-300" {% if subjects|length == 1 %}style="display: none;"{% endif %}>
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="button" id="add-subject" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition duration-300">
+                <i class="fas fa-plus mr-2"></i>Add Subject
+            </button>
+
+            <div class="text-center">
+                <button type="submit" class="bg-green-500 hover:bg-green-600 text-white px-8 py-3 rounded-full font-semibold transition duration-300">
+                    <i class="fas fa-save mr-2"></i>Update Setup
+                </button>
+            </div>
+        </form>
+        {% else %}
+        <div class="text-center py-12">
+            <i class="fas fa-exclamation-triangle text-6xl text-yellow-400 mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-600 dark:text-gray-400 mb-2">No Subjects Found</h3>
+            <p class="text-gray-500 dark:text-gray-500 mb-4">You haven't set up any subjects yet.</p>
+            <a href="{{ url_for('setup') }}" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-md transition duration-300">
+                <i class="fas fa-plus mr-2"></i>Setup Subjects
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.getElementById('add-subject')?.addEventListener('click', function() {
+    const container = document.getElementById('subjects-container');
+    const newEntry = container.querySelector('.subject-entry').cloneNode(true);
+    newEntry.querySelectorAll('input').forEach(input => {
+        if (input.name !== 'subject_ids') {
+            input.value = '';
+        } else {
+            input.remove();
+        }
+    });
+    newEntry.querySelector('.remove-subject').style.display = 'block';
+    container.appendChild(newEntry);
+    updateRemoveButtons();
+});
+
+function updateRemoveButtons() {
+    const entries = document.querySelectorAll('.subject-entry');
+    entries.forEach((entry, index) => {
+        const removeBtn = entry.querySelector('.remove-subject');
+        if (entries.length > 1) {
+            removeBtn.style.display = 'block';
+            removeBtn.onclick = () => {
+                entry.remove();
+                updateRemoveButtons();
+            };
+        } else {
+            removeBtn.style.display = 'none';
+        }
+    });
+}
+
+updateRemoveButtons();
+</script>
+{% endblock %}
