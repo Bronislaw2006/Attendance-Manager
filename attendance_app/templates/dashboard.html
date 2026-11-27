@@ -4,12 +4,11 @@
 
 {% block content %}
 <div class="max-w-6xl mx-auto">
-    <h2 class="text-3xl font-bold mb-6 text-center dark:text-black" data-aos="fade-up">Attendance Dashboard</h2>
+    <h2 class="text-3xl font-bold mb-6 text-center text-gray-900 dark:text-white" data-aos="fade-up">Attendance Dashboard</h2>
 
     <!-- Overall Attendance Card -->
-    <div class="glass rounded-lg p-6 mb-8 text-center bg-[#4169E1] dark:bg-[#4169E1]" data-aos="fade-up">
-
-        <h3 class="text-xl font-semibold mb-4 dark:text-white">Overall Attendance</h3>
+    <div class="glass rounded-lg p-6 mb-8 text-center shadow-lg" data-aos="fade-up">
+        <h3 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Overall Attendance</h3>
         <div class="relative w-32 h-32 mx-auto mb-4">
             <svg class="w-32 h-32 transform -rotate-90" viewBox="0 0 36 36">
                 <path d="m18,2.0845 a 15.9155,15.9155 0 0,1 0,31.831 a 15.9155,15.9155 0 0,1 0,-31.831"
@@ -19,17 +18,23 @@
                       stroke-width="2" stroke-dasharray="{{ overall_percentage }}, 100"></path>
             </svg>
             <div class="absolute inset-0 flex items-center justify-center">
-                <span class="text-2xl font-bold dark:text-white">{{ overall_percentage }}%</span>
+                <span class="text-2xl font-bold text-gray-900 dark:text-white">{{ overall_percentage }}%</span>
             </div>
         </div>
         <p class="text-gray-600 dark:text-gray-300">Your overall attendance percentage</p>
     </div>
 
     <!-- Subject-wise Attendance -->
+    {% if attendance_data %}
     <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {% for subject in attendance_data %}
-        <div class="glass rounded-lg p-6 dark:bg-gray-800 dark:bg-opacity-50" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
-            <h3 class="text-lg font-semibold mb-4 dark:text-white">{{ subject.name }}</h3>
+        <div class="glass rounded-lg p-6 shadow-md" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
+            <div class="flex items-start justify-between mb-3">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ subject.name }}</h3>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded-full {% if subject.percentage >= 75 %}bg-green-100 text-green-800{% elif subject.percentage >= 50 %}bg-yellow-100 text-yellow-800{% else %}bg-red-100 text-red-800{% endif %}">
+                    {% if subject.percentage >= 75 %}Good{% elif subject.percentage >= 50 %}Average{% else %}Poor{% endif %}
+                </span>
+            </div>
             <div class="mb-4">
                 <div class="flex justify-between text-sm text-gray-600 dark:text-gray-300 mb-1">
                     <span>Attendance</span>
@@ -39,19 +44,19 @@
                     <div class="h-2.5 rounded-full {% if subject.percentage >= 75 %}bg-green-500{% elif subject.percentage >= 50 %}bg-yellow-500{% else %}bg-red-500{% endif %}" style="width: {{ subject.percentage }}%"></div>
                 </div>
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-300">
+            <div class="text-sm text-gray-600 dark:text-gray-300 space-y-1">
                 <p>Attended: {{ subject.attended }} / {{ subject.total }}</p>
                 <p>Missed: {{ subject.missed }}</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400 pt-1">{{ subject.start_date }} to {{ subject.end_date }}</p>
             </div>
         </div>
         {% endfor %}
     </div>
-
-    {% if not attendance_data %}
+    {% else %}
     <div class="text-center py-12" data-aos="fade-up">
         <i class="fas fa-chart-bar text-6xl text-gray-400 mb-4"></i>
-        <h3 class="text-xl font-semibold text-gray-600 dark:text-gray-400 mb-2">No Data Available</h3>
-        <p class="text-gray-500 dark:text-gray-500">Please set up your subjects first to view the dashboard.</p>
+        <h3 class="text-xl font-semibold text-gray-600 dark:text-gray-300 mb-2">No Data Available</h3>
+        <p class="text-gray-500 dark:text-gray-400">Please set up your subjects first to view the dashboard.</p>
         <a href="{{ url_for('setup') }}" class="inline-block mt-4 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-md transition duration-300">
             <i class="fas fa-plus mr-2"></i>Setup Subjects
         </a>

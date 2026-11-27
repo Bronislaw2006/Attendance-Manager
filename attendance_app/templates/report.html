@@ -5,13 +5,16 @@
 {% block content %}
 <div class="max-w-6xl mx-auto">
     <div class="flex justify-between items-center mb-6" data-aos="fade-up">
-        <h2 class="text-3xl font-bold dark:text-black">Attendance Report</h2>
+        <h2 class="text-3xl font-bold text-gray-900 dark:text-white">Attendance Report</h2>
+        {% if report_data %}
         <a href="{{ url_for('download_csv') }}" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md transition duration-300">
             <i class="fas fa-download mr-2"></i>Download CSV
         </a>
+        {% endif %}
     </div>
 
-    <div class="glass rounded-lg overflow-hidden dark:bg-gray-800 dark:bg-opacity-50" data-aos="fade-up">
+    {% if report_data %}
+    <div class="glass rounded-lg overflow-hidden shadow-lg" data-aos="fade-up">
         <div class="overflow-x-auto">
             <table class="w-full">
                 <thead class="bg-gray-50 dark:bg-gray-700">
@@ -43,12 +46,11 @@
             </table>
         </div>
     </div>
-
-    {% if not report_data %}
-    <div class="text-center py-12" data-aos="fade-up">
+    {% else %}
+    <div class="glass rounded-lg text-center py-12 shadow-lg" data-aos="fade-up">
         <i class="fas fa-table text-6xl text-gray-400 mb-4"></i>
-        <h3 class="text-xl font-semibold text-gray-600 dark:text-gray-400 mb-2">No Data Available</h3>
-        <p class="text-gray-500 dark:text-gray-500">Please set up your subjects first to view the report.</p>
+        <h3 class="text-xl font-semibold text-gray-600 dark:text-gray-300 mb-2">No Data Available</h3>
+        <p class="text-gray-500 dark:text-gray-400">Please set up your subjects first to view the report.</p>
         <a href="{{ url_for('setup') }}" class="inline-block mt-4 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-md transition duration-300">
             <i class="fas fa-plus mr-2"></i>Setup Subjects
         </a>

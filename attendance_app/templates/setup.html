@@ -3,37 +3,44 @@
 {% block title %}Setup - Attendance Tracker{% endblock %}
 
 {% block content %}
-<div class="max-w-2xl mx-auto">
-    <div class="glass rounded-lg p-8 dark:bg-gray-800 dark:bg-opacity-50" data-aos="fade-up">
-        <h2 class="text-3xl font-bold mb-6 text-center dark:text-white">Subject Setup</h2>
-        <form method="POST" class="space-y-6">
-            <div>
-                <label for="start_date" class="block text-sm font-medium mb-2 dark:text-gray-200">Start Date</label>
-                <input type="date" id="start_date" name="start_date" required class="w-full px-3 py-2 bg-white dark:bg-gray-700 bg-opacity-20 border border-white dark:border-gray-600 border-opacity-30 rounded-md focus:outline-none focus:ring-2 focus:ring-white dark:focus:ring-gray-500 dark:text-white">
+<div class="max-w-3xl mx-auto">
+    <div class="glass rounded-lg p-8 shadow-lg" data-aos="fade-up">
+        <h2 class="text-3xl font-bold mb-6 text-center text-gray-900 dark:text-white">Subject Setup</h2>
+        <form id="setup-form" method="POST" class="space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="start_date" class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-200">Start Date</label>
+                    <input type="date" id="start_date" name="start_date" value="{{ start_date }}" required class="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="end_date" class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-200">End Date</label>
+                    <input type="date" id="end_date" name="end_date" value="{{ end_date }}" required class="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
             </div>
-            <div>
-                <label for="end_date" class="block text-sm font-medium mb-2 dark:text-gray-200">End Date</label>
-                <input type="date" id="end_date" name="end_date" required class="w-full px-3 py-2 bg-white dark:bg-gray-700 bg-opacity-20 border border-white dark:border-gray-600 border-opacity-30 rounded-md focus:outline-none focus:ring-2 focus:ring-white dark:focus:ring-gray-500 dark:text-white">
-            </div>
-            <div id="subjects-container">
-                <div class="subject-entry flex space-x-4 mb-4">
+
+            <div id="subjects-container" class="space-y-4">
+                {% set rows = form_rows if form_rows else [{'name': '', 'total_lectures': '', 'missed_lectures': ''}] %}
+                {% for row in rows %}
+                <div class="subject-entry flex flex-col sm:flex-row sm:items-end gap-3">
                     <div class="flex-1">
-                        <label class="block text-sm font-medium mb-2 dark:text-gray-200">Subject Name</label>
-                        <input type="text" name="subject" placeholder="Enter subject name" class="w-full px-3 py-2 bg-white dark:bg-gray-700 bg-opacity-20 border border-white dark:border-gray-600 border-opacity-30 rounded-md focus:outline-none focus:ring-2 focus:ring-white dark:focus:ring-gray-500 dark:text-white">
+                        <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-200">Subject Name</label>
+                        <input type="text" name="subject" value="{{ row.name }}" placeholder="Enter subject name" required class="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
-                    <div class="w-32">
-                        <label class="block text-sm font-medium mb-2 dark:text-gray-200">Total Lectures</label>
-                        <input type="number" name="total_lectures" placeholder="0" min="1" class="w-full px-3 py-2 bg-white dark:bg-gray-700 bg-opacity-20 border border-white dark:border-gray-600 border-opacity-30 rounded-md focus:outline-none focus:ring-2 focus:ring-white dark:focus:ring-gray-500 dark:text-white">
+                    <div class="w-full sm:w-36">
+                        <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-200">Total Lectures</label>
+                        <input type="number" name="total_lectures" value="{{ row.total_lectures }}" placeholder="0" min="1" required class="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
-                    <div class="w-32">
-                        <label class="block text-sm font-medium mb-2 dark:text-gray-200">Missed Lectures</label>
-                        <input type="number" name="missed_lectures" placeholder="0" min="0" class="w-full px-3 py-2 bg-white dark:bg-gray-700 bg-opacity-20 border border-white dark:border-gray-600 border-opacity-30 rounded-md focus:outline-none focus:ring-2 focus:ring-white dark:focus:ring-gray-500 dark:text-white">
+                    <div class="w-full sm:w-36">
+                        <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-200">Missed Lectures</label>
+                        <input type="number" name="missed_lectures" value="{{ row.missed_lectures }}" placeholder="0" min="0" required class="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
-                    <button type="button" class="remove-subject mt-6 bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-md transition duration-300" style="display: none;">
+                    <button type="button" aria-label="Remove subject" class="remove-subject bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-md transition duration-300" style="display: none;">
                         <i class="fas fa-trash"></i>
                     </button>
                 </div>
+                {% endfor %}
             </div>
+
             <button type="button" id="add-subject" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition duration-300">
                 <i class="fas fa-plus mr-2"></i>Add Subject
             </button>
@@ -50,7 +57,10 @@
 document.getElementById('add-subject').addEventListener('click', function() {
     const container = document.getElementById('subjects-container');
     const newEntry = container.querySelector('.subject-entry').cloneNode(true);
-    newEntry.querySelectorAll('input').forEach(input => input.value = '');
+    newEntry.querySelectorAll('input').forEach(input => {
+        input.value = '';
+        input.setCustomValidity('');
+    });
     newEntry.querySelector('.remove-subject').style.display = 'block';
     container.appendChild(newEntry);
     updateRemoveButtons();
@@ -58,7 +68,7 @@ document.getElementById('add-subject').addEventListener('click', function() {
 
 function updateRemoveButtons() {
     const entries = document.querySelectorAll('.subject-entry');
-    entries.forEach((entry, index) => {
+    entries.forEach((entry) => {
         const removeBtn = entry.querySelector('.remove-subject');
         if (entries.length > 1) {
             removeBtn.style.display = 'block';
@@ -71,6 +81,28 @@ function updateRemoveButtons() {
         }
     });
 }
+
+document.getElementById('setup-form').addEventListener('submit', function(e) {
+    const startDate = document.getElementById('start_date').value;
+    const endDate = document.getElementById('end_date').value;
+    if (startDate && endDate && endDate < startDate) {
+        e.preventDefault();
+        alert('End date cannot be earlier than start date.');
+        return;
+    }
+
+    const entries = document.querySelectorAll('.subject-entry');
+    for (const entry of entries) {
+        const total = parseInt(entry.querySelector('input[name="total_lectures"]').value, 10);
+        const missed = parseInt(entry.querySelector('input[name="missed_lectures"]').value, 10);
+        const name = entry.querySelector('input[name="subject"]').value.trim();
+        if (!isNaN(total) && !isNaN(missed) && missed > total) {
+            e.preventDefault();
+            alert(`Missed lectures (${missed}) cannot exceed total lectures (${total}) for "${name || 'subject'}".`);
+            return;
+        }
+    }
+});
 
 updateRemoveButtons();
 </script>

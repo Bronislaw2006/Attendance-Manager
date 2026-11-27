@@ -5,20 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Attendance Tracker{% endblock %}</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
     <script src="https://unpkg.com/flowbite@1.4.0/dist/flowbite.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <style>
         body {
             font-family: 'Poppins', sans-serif;
         }
         .glass {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
         }
         .dark .glass {
-            background: rgba(0, 0, 0, 0.1);
+            background: rgba(31, 41, 55, 0.8);
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
         .hero-bg {
@@ -32,40 +38,62 @@
         }
     </style>
 </head>
-<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 text-gray-900 dark:text-gray-100 flex flex-col min-h-screen">
     <nav class="bg-white shadow-lg dark:bg-gray-800 dark:text-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16">
                 <div class="flex">
-                    <div class="flex-shrink-0 flex items-center">
+                    <a href="{{ url_for('home') }}" class="flex-shrink-0 flex items-center">
                         <i class="fas fa-chart-line text-indigo-600 dark:text-indigo-400 text-2xl mr-2"></i>
-                        <h1 class="text-xl font-bold text-gray-800 dark:text-white">Attendance Tracker</h1>
-                    </div>
+                        <span class="text-xl font-bold text-gray-800 dark:text-white">Attendance Tracker</span>
+                    </a>
                     <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
-                        <a href="{{ url_for('home') }}" class="border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-100 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Home</a>
-                        <a href="{{ url_for('setup') }}" class="border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-100 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Setup</a>
-                        <a href="{{ url_for('edit_setup') }}" class="border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-100 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Edit Setup</a>
-                        <a href="{{ url_for('dashboard') }}" class="border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-100 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Dashboard</a>
-                        <a href="{{ url_for('report') }}" class="border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-100 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Report</a>
+                        <a href="{{ url_for('home') }}" class="{% if request.endpoint == 'home' %}border-indigo-500 text-gray-900 dark:text-white{% else %}border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-100{% endif %} inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Home</a>
+                        <a href="{{ url_for('setup') }}" class="{% if request.endpoint == 'setup' %}border-indigo-500 text-gray-900 dark:text-white{% else %}border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-100{% endif %} inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Setup</a>
+                        <a href="{{ url_for('edit_setup') }}" class="{% if request.endpoint == 'edit_setup' %}border-indigo-500 text-gray-900 dark:text-white{% else %}border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-100{% endif %} inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Edit Setup</a>
+                        <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}border-indigo-500 text-gray-900 dark:text-white{% else %}border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-100{% endif %} inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Dashboard</a>
+                        <a href="{{ url_for('report') }}" class="{% if request.endpoint == 'report' %}border-indigo-500 text-gray-900 dark:text-white{% else %}border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-100{% endif %} inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Report</a>
                     </div>
                 </div>
-                <div class="hidden sm:ml-6 sm:flex sm:items-center space-x-4">
-                    <button id="theme-toggle" class="theme-toggle bg-gray-200 dark:bg-gray-700 p-2 rounded-full text-gray-800 dark:text-gray-200">
+                <div class="flex items-center space-x-3">
+                    <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="theme-toggle bg-gray-200 dark:bg-gray-700 p-2 rounded-full text-gray-800 dark:text-gray-200">
                         <i id="theme-icon" class="fas fa-moon"></i>
                     </button>
-                    <a href="{{ url_for('reset') }}" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-md text-sm font-medium" onclick="return confirm('Are you sure you want to reset all data?')">Reset Data</a>
+                    <form method="POST" action="{{ url_for('reset') }}" class="hidden sm:block" onsubmit="return confirm('Are you sure you want to reset all data?')">
+                        <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-md text-sm font-medium">Reset Data</button>
+                    </form>
+                    <button id="mobile-menu-toggle" type="button" aria-label="Toggle navigation menu" class="sm:hidden bg-gray-200 dark:bg-gray-700 p-2 rounded-md text-gray-800 dark:text-gray-200">
+                        <i class="fas fa-bars"></i>
+                    </button>
                 </div>
             </div>
         </div>
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="hidden sm:hidden border-t border-gray-200 dark:border-gray-700 px-4 pt-2 pb-4 space-y-1">
+            <a href="{{ url_for('home') }}" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Home</a>
+            <a href="{{ url_for('setup') }}" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Setup</a>
+            <a href="{{ url_for('edit_setup') }}" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Edit Setup</a>
+            <a href="{{ url_for('dashboard') }}" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Dashboard</a>
+            <a href="{{ url_for('report') }}" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Report</a>
+            <form method="POST" action="{{ url_for('reset') }}" class="pt-2" onsubmit="return confirm('Are you sure you want to reset all data?')">
+                <button type="submit" class="w-full text-left bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-md text-base font-medium">Reset Data</button>
+            </form>
+        </div>
     </nav>
 
-    <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        {% with messages = get_flashed_messages() %}
+    <main class="flex-grow w-full max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
-                {% for message in messages %}
-                    <div class="bg-green-100 dark:bg-green-800 border border-green-400 dark:border-green-600 text-green-700 dark:text-green-200 px-4 py-3 rounded mb-4" role="alert">
-                        <span class="block sm:inline">{{ message }}</span>
-                    </div>
+                {% for category, message in messages %}
+                    {% if category == 'error' %}
+                        <div class="bg-red-100 dark:bg-red-900/60 border border-red-400 dark:border-red-600 text-red-700 dark:text-red-200 px-4 py-3 rounded mb-4" role="alert">
+                            <span class="block sm:inline">{{ message }}</span>
+                        </div>
+                    {% else %}
+                        <div class="bg-green-100 dark:bg-green-800 border border-green-400 dark:border-green-600 text-green-700 dark:text-green-200 px-4 py-3 rounded mb-4" role="alert">
+                            <span class="block sm:inline">{{ message }}</span>
+                        </div>
+                    {% endif %}
                 {% endfor %}
             {% endif %}
         {% endwith %}
@@ -74,13 +102,22 @@
 
     <footer class="bg-gray-800 dark:bg-gray-900 text-white py-4 mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <p>&copy; 2025 Attendance Tracker. Built with Flask & Tailwind CSS.</p>
+            <p>&copy; 2026 Attendance Tracker. Built with Flask & Tailwind CSS.</p>
         </div>
     </footer>
 
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
-        AOS.init();
+        if (typeof AOS !== 'undefined') {
+            AOS.init();
+        }
+
+        // Mobile navigation toggle
+        const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuToggle?.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
 
         // Theme toggle functionality
         const themeToggle = document.getElementById('theme-toggle');
